@@ -114,13 +114,15 @@ large enough to exercise every part of it.
   restated, with its full type, in a single index module
   \texttt{MainTheorems.agda}.
 
-\item[(3)] \textbf{Monoid-level amalgamation and Reidemeister--Schreier.}
-  Following the methodology that Bian and Selinger introduced for their
+\item[(3)] \textbf{Monoid-level amalgamation and
+    Reidemeister--Schreier.}  We formalize coset tables, the
+  Reidemeister--Schreier subgroup presentation, and amalgamated free
+  products with their alternating normal form at the monoid level, where
+  inverses are not primitive (\S\ref{sec:engine},
+  \S\ref{sec:constructions}).  The method follows Bian and Selinger's
   syntactic verifications~\cite{bian2023cliffordt2,bian2023cliffordcs3,
-  bian2023thesis}, we work with the monoid-level versions of the
-  group-theoretic notions (coset tables, the Reidemeister--Schreier
-  subgroup presentation, and amalgamated free products), where inverses
-  are not primitive (\S\ref{sec:engine}, \S\ref{sec:constructions}).
+    bian2023thesis}; here each construction is a reusable module with its
+  hypotheses packaged as a record.
 
 \item[(4)] \textbf{Presentation theorems for the product constructions.}
   Beyond the syntactic side, we prove the
