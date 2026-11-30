@@ -125,13 +125,14 @@ large enough to exercise every part of it.
   hypotheses packaged as a record.
 
 \item[(4)] \textbf{Presentation theorems for the product constructions.}
-  Beyond the syntactic side, we prove the
-  corresponding \emph{semantic} presentation theorems: if $\Gamma$ presents
-  $G_1$ and $\Delta$ presents $G_2$, the constructed relation sets present
-  the direct product, the semidirect product, the $n$-fold product, the
-  amalgamated free product, and (given the normalization and realization data
-  of \S\ref{sec:constructions}) an
-  arbitrary group extension (\S\ref{sec:constructions}).
+  The library builds relation sets for direct, semidirect, $n$-fold, and
+  amalgamated free products from those of the factors, and lifts normal
+  forms through each construction.  For each, we also prove the
+  \emph{semantic} presentation theorem: if the factors' relation sets
+  present groups, the constructed relation set presents the corresponding
+  product of those groups.  A further theorem does the same for an
+  arbitrary group extension, given the normalization and realization data
+  of \S\ref{sec:constructions}.
 
 \item[(5)] \textbf{New constructions and theorems for the standard
   library.}  The semantic
