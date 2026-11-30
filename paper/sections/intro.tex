@@ -35,7 +35,7 @@ rig-categorical completeness theorems for quantum programming
 languages~\cite{carette2024squareroots,fang2026hadamard} and the
 recent uniform simplification of the rule sets of six near-Clifford circuit
 fragments~\cite{blake2026simpler}.  Such proofs are long, regular, and
-computational, which are therefore good candidates for machine checking.
+computational, and are therefore good candidates for machine checking.
 
 This paper reports on an Agda library for this purpose: a
 reusable formal framework for \emph{presentations of monoids and
@@ -128,7 +128,7 @@ module \texttt{MainTheorems.agda}. Each typechecks with the flags
 \texttt{-{}-cubical-compatible} and \texttt{-{}-safe}: there are no
 postulates, no unfinished holes, and no appeals to classical axioms
 anywhere in the development.  Therefore, the development is
-constructive and in particular, normal forms and their sections
+constructive; in particular, normal forms and their sections
 compute, so a normal form with decidable equality gives a decision
 procedure for the word problem of its theory.  Wherever a statement in
 this paper is not formalized, the text says so explicitly, and
