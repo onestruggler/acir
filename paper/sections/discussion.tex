@@ -1,6 +1,6 @@
 \section{Discussion}\label{sec:discussion}
 
-\subsection{Mechanization statistics}\label{sec:stats}
+\subsection{Mechanization Statistics}\label{sec:stats}
 
 The repository contains about 22\,000 lines of Agda in 74 files
 (October 2026; \texttt{wc -l}, comments included).  The verified index
@@ -26,7 +26,7 @@ the time is the amalgamated-product construction (31\,s), checked once
 and for all; the three amalgamation case studies take 19\,s together,
 and every other module is under 4\,s.
 
-\subsection{Setoids versus quotients, revisited}\label{sec:setoids}
+\subsection{Setoids Versus Quotients, Revisited}\label{sec:setoids}
 
 We now assess the decision of \S\ref{sec:presentations} to present
 monoids as setoids over inductive congruences rather than as quotient types.
@@ -52,7 +52,7 @@ computing canonical representatives, we found setoids the better choice;
 with the standard library's function bundles, the witnesses of
 \S\ref{sec:nfproperty} needed no new theory.
 
-\subsection{What the standard library lacked}
+\subsection{What the Standard Library Lacked}
 
 The \texttt{ForStdlib} layer (\S\ref{sec:forstdlib}) records what we
 needed from textbook group theory and did not find in the standard
@@ -66,7 +66,7 @@ useful independently.  More generally, the standard
 library's algebra hierarchy has many structures and comparatively few
 constructions, and presentation theorems need the constructions.
 
-\subsection{Proof engineering lessons}
+\subsection{Proof Engineering Lessons}
 
 We draw four lessons.  \emph{Choose indices for
 the unifier.}  With the circuit layer's successor-only indexing

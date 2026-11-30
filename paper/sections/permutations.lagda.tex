@@ -27,7 +27,7 @@ groups.  The walkthrough covers, in order, the steps that the later
 tower-based case studies repeat: gates, relations, cosets, the tower,
 semantics, uniqueness, completeness, and the presentation theorem.
 
-\subsection{Gates, generators, and circuits}
+\subsection{Gates, Generators, and Circuits}
 
 A gate set is a family $\aid{Gate} : \mathbb{N} \to \mathsf{Set}$ giving,
 for each arity, the gates that act on that many adjacent wires.  For
@@ -86,7 +86,7 @@ the same crossing one wire higher, and $\sigma \aidop{•} \sigma\;{\uparrow}
 \aidop{•} \sigma$ the three-wire braid on the left of the
 \aid{yang-baxter} equation drawn beside its axiom below.
 
-\subsection{Relations: two axioms and the structural rules}
+\subsection{Relations: Two Axioms and the Structural Rules}
 
 The group-specific relations are an inductive family indexed by the wire
 count (a $\aid{WRel}\;X$ is a binary relation on words over $X$).  Each
@@ -152,7 +152,7 @@ invertible generators are invertible, the presented monoid is a group; we
 witness this by a \aid{Grouplike} proof (every generator has a left
 inverse), by induction on generators.
 
-\subsection{Cosets and the staircase normal form}\label{sec:sn-cosets}
+\subsection{Cosets and the Staircase Normal Form}\label{sec:sn-cosets}
 
 The engine behind the normal form is the Reidemeister--Schreier method
 along the chain
@@ -254,7 +254,7 @@ past it.}
 \label{fig:pushing}
 \end{figure}
 
-\medskip\noindent
+\noindent
 \aid{σ-gen} abbreviates $\aid{gate₂}\;\aid{σ-gate}$.  The last clause is the recursion: a
 shifted generator meets a staircase by meeting its tail one wire down.
 Each clause is certified by the \emph{soundness law}, pictured on the
@@ -301,7 +301,7 @@ suitably shifted, as drawn on the right for $(\mathsf{tt}, c_1, c_2, c_3)
 \in \aid{NF}\;4$: one staircase per level, each shifted up to the
 wires of its level, a ``staircase of staircases''.
 
-\subsection{Two semantics, uniqueness, and completeness}
+\subsection{Two Semantics, Uniqueness, and Completeness}
 
 So far everything was syntax.  The development interprets circuits twice:
 by a \emph{loose} semantics $\aid{⟦\_⟧} : \aid{Circuit}\;n \to

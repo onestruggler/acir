@@ -39,7 +39,7 @@ verification obligations to case splits (\S\ref{sec:engine}); and
 successor-only wire indices avoid arithmetic in coverage checking
 (\S\ref{sec:circuits}).
 
-\subsection{Words: the free monoid}\label{sec:words}
+\subsection{Words: The Free Monoid}\label{sec:words}
 
 A word over a generator set $X$ (\texttt{Word.Base}) is an unquotiented
 syntax tree rather than a list:
@@ -95,7 +95,7 @@ is what the semidirect-product construction of \S\ref{sec:constructions}
 uses to state its word-valued conjugation rule.  A relation set is simply
 $\aid{WRel}\;X = \aid{Rel}\;(\aid{Word}\;X)\;0\ell$.
 
-\subsection{Presented monoids as inductive congruences}\label{sec:presentations}
+\subsection{Presented Monoids as Inductive Congruences}\label{sec:presentations}
 
 Presentations (\texttt{Presentation.Base}, parameterized by
 $\Gamma : \aid{WRel}\;X$) follow a two-level convention:
@@ -171,7 +171,7 @@ inverses (\S\ref{sec:forstdlib}).  These upgrades structure every proof in
 the catalogue: one proves soundness, injectivity (by normalization), and
 surjectivity separately, and the records assemble the isomorphism.
 
-\subsection{The zoo of normal-form witnesses}\label{sec:nfproperty}
+\subsection{The Zoo of Normal-Form Witnesses}\label{sec:nfproperty}
 
 Normal forms (\texttt{Normalization.NormalForm.Setoid}), parameterized by
 $\Gamma$ and a codomain setoid $\mathit{NF}$, are defined as what it means
@@ -259,7 +259,7 @@ axioms, a \aid{NormalForm}, and a \aid{UniqueNormalForm}, the module
 assembles the monoid (or, with \aid{Grouplike}, group) monomorphism,
 whose injectivity field is \aid{by-normalization}.
 
-\subsection{Inductively defined circuits}\label{sec:circuits}
+\subsection{Inductively Defined Circuits}\label{sec:circuits}
 
 The circuit layer (\texttt{Circuit.Base}) is parameterized by a gate
 family $\aid{Gate} : \mathbb{N} \to \mathsf{Set}$ and defines the
@@ -291,7 +291,7 @@ $\mathsf{Cir}\,k \to \mathsf{Cir}\,(k{+}1)$ of
 and giving its gate-specific relation set; the structural rules and their
 lemmas are inherited.
 
-\subsection{The Reidemeister--Schreier engine}\label{sec:engine}
+\subsection{The Reidemeister--Schreier Engine}\label{sec:engine}
 
 The module \texttt{Normalization.Reidemeister-Schreier} provides
 injectivity theorems for extensions of generator maps, in two strengths.
@@ -393,7 +393,7 @@ case, as \aid{ract-sound} was in \S\ref{sec:permutations}.  In this
 sense the framework mechanizes part of the case analysis described in
 \S\ref{sec:intro}.
 
-\subsection{Products of presentations, and their presentation theorems}\label{sec:constructions}
+\subsection{Products of Presentations, and Their Presentation Theorems}\label{sec:constructions}
 
 Relation sets over a disjoint union of alphabets
 (\texttt{Presentation.Construct.Base}) are built from a single primitive,
@@ -473,7 +473,7 @@ presentation, for instance, is assembled from cyclic factors, one
 binary product, and one $n$-fold product, and uses no coset table
 of its own.
 
-\subsection{The semantic side: contributions to the standard library}\label{sec:forstdlib}
+\subsection{The Semantic Side: Contributions to the Standard Library}\label{sec:forstdlib}
 
 The right-hand sides of the presentation theorems require the constructed
 groups as standard-library-style bundles.  We provide them
@@ -502,7 +502,7 @@ has monomorphisms and isomorphisms, but no epimorphisms).  Finally,
 \aid{Permutation′}~$n$ with composition, identity, and \aid{flip} as the
 \aid{Group} used by the tight semantics of \S\ref{sec:permutations}.
 
-\subsection{Proof engineering: solvers and evaluation}\label{sec:solvers}
+\subsection{Proof Engineering: Solvers and Evaluation}\label{sec:solvers}
 
 Three small tools (\texttt{Presentation.Tactic}, re-exported by
 \texttt{Presentation.Properties}) are used throughout the equational

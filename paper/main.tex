@@ -1,4 +1,4 @@
-%% main.tex — POPL submission
+%% main.tex — POPL 2027
 %% "Normal forms and complete relations for circuits in Agda"
 %%
 %% Build (see README.md and the Makefile):
@@ -8,16 +8,21 @@
 %% The sections that quote Agda code are literate Agda files; main.tex
 %% \inputs their rendered versions from latex/paper/sections/.
 %%
-%% Review revision with author identities and acknowledgments visible.
-\documentclass[acmsmall,review]{acmart}
+\documentclass[acmsmall]{acmart}
 
-%% PACMPL journal metadata (placeholders for the review version).
+%% Publication data confirmed by the POPL author kit.
+\setcopyright{cc}
+\setcctype{by}
+\acmDOI{10.1145/3871791}
+\acmYear{2027}
 \acmJournal{PACMPL}
-\acmVolume{1}
+\acmVolume{11}
 \acmNumber{POPL}
-\acmArticle{1}
+\acmArticle{89}
 \acmMonth{1}
-\setcopyright{none}
+\acmSubmissionID{popl27main-p911-p}
+\received{2026-07-09}
+\received[accepted]{2026-10-05}
 
 %% Packages -----------------------------------------------------------
 \usepackage{booktabs}
@@ -82,13 +87,16 @@
 \title{Normal Forms and Complete Relations for Circuits in Agda}
 
 \author{Xiaoning Bian}
+\orcid{0009-0002-1042-669X}
 \affiliation{%
   \institution{Tsinghua University}
   \city{Beijing}
   \country{China}}
-\email{bian@dal.ca}
+\email{bian@mail.tsinghua.edu.cn}
 
 \author{Yuan Feng}
+\correspondingauthor
+\orcid{0000-0002-3097-3896}
 \affiliation{%
   \institution{Tsinghua University}
   \city{Beijing}
@@ -113,12 +121,12 @@
 <concept_significance>500</concept_significance>
 </concept>
 <concept>
-<concept_id>10003752.10003790.10003800</concept_id>
+<concept_id>10003752.10003790.10003798</concept_id>
 <concept_desc>Theory of computation~Equational logic and rewriting</concept_desc>
 <concept_significance>500</concept_significance>
 </concept>
 <concept>
-<concept_id>10003752.10010124.10010131.10010137</concept_id>
+<concept_id>10003752.10003753.10003758</concept_id>
 <concept_desc>Theory of computation~Quantum computation theory</concept_desc>
 <concept_significance>300</concept_significance>
 </concept>
@@ -143,15 +151,6 @@ Clifford group, Reidemeister--Schreier, Agda, formal verification}
 \input{sections/discussion}
 \input{sections/conclusion}
 
-%% Funding acknowledgments.
-\begin{acks}
-This research was partially supported by the Quantum Science
-and Technology-National Science and Technology Major Project under Grant
-No.~2024ZD0300500, the National Natural Science Foundation of China
-under Grant No.~92465202, and the Beijing Science and Technology Planning Project under Grant No. Z25110100810000.
-\end{acks}
-
-%% These required statements remain visible in the review revision.
 \section*{Disclosure of Use of AI in Research}
 The authors wrote all of the code except for one major module, which
 combines the factor presentations of a non-split group extension, and
@@ -162,11 +161,18 @@ Claude Fable 5.1, Claude Opus 5.5, and ChatGPT Astra 6 assisted with
 subsequent editing and revision of the manuscript.
 
 \section*{Data Availability Statement}
-The artifact, version \texttt{popl-revision2a}, is available on Zenodo at
-\url{https://doi.org/10.5281/zenodo.23660617}.  It contains the Agda
+The artifact, version \texttt{popl-revision2a}, is available on
+Zenodo~\citep{bian2026artifact}.  It contains the Agda
 sources and a hyperlinked HTML rendering of
 \texttt{MainTheorems.agda} and its imports (\texttt{html/index.html}) for
 browsing without Agda.
+
+\begin{acks}
+This research was partially supported by the Quantum Science
+and Technology-National Science and Technology Major Project under Grant
+No.~2024ZD0300500, the National Natural Science Foundation of China
+under Grant No.~92465202, and the Beijing Science and Technology Planning Project under Grant No.~Z25110100810000.
+\end{acks}
 
 \bibliographystyle{ACM-Reference-Format}
 \bibliography{refs}

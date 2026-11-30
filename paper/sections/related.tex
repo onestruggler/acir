@@ -39,7 +39,7 @@ cubical / agda-unimath & Agda & -- & partial & \ding{51} & -- \\
 \end{tabular}
 \end{table}
 
-\subsection{The Bian--Selinger verifications: syntax to syntax}\label{sec:rel-bs}
+\subsection{The Bian--Selinger Verifications: Syntax to Syntax}\label{sec:rel-bs}
 
 The direct ancestors of this library are the Agda developments that Bian
 and Selinger published alongside their presentations of the $2$-qubit
@@ -70,7 +70,7 @@ towers, and the product constructions are library modules
 with explicit hypothesis records, where the earlier developments were
 structured as per-paper proofs.
 
-\subsection{Quantum circuits in proof assistants: soundness, not completeness}\label{sec:rel-qc}
+\subsection{Quantum Circuits in Proof Assistants: Soundness, Not Completeness}\label{sec:rel-qc}
 
 Several systems verify quantum programs and compilers.
 \textsc{Qwire}~\cite{paykin2017qwire,rand2018qwirepractice} embeds a circuit language in Rocq
@@ -93,7 +93,7 @@ gate groups to the matrix semantics of \textsc{sqir} or VyZX and obtain
 end-to-end completeness against matrices rather than against abstract
 product groups.
 
-\subsection{Completeness theorems on paper: gate sets and ZX}\label{sec:rel-paper}
+\subsection{Completeness Theorems on Paper: Gate Sets and ZX}\label{sec:rel-paper}
 
 The mathematical literature proves such theorems on
 paper~\cite{selinger2015clifford,clement2023complete,clement2024minimal,
@@ -116,7 +116,7 @@ them~\cite{blake2026simpler}.  Each such simplification claims that the
 dropped rules are derivable from those kept, a claim this library can
 check.
 
-\subsection{Complete equational theories via rig categories}\label{sec:rel-rig}
+\subsection{Complete Equational Theories via Rig Categories}\label{sec:rel-rig}
 
 A second line of work, originating in programming-language semantics,
 obtains completeness from categorical structure.
@@ -169,7 +169,7 @@ library mechanizes.  For example, a verified presentation of
 $O_n(\mathbb{Z}[1/\sqrt2])$ in the style of \S\ref{sec:examples} would
 give a machine-checked basis for the completeness of Hadamard-$\Pi$.
 
-\subsection{Group theory in proof assistants: abstract theory versus concrete presentations}\label{sec:rel-gt}
+\subsection{Group Theory in Proof Assistants: Abstract Theory Versus Concrete Presentations}\label{sec:rel-gt}
 
 Lean's mathlib~\cite{mathlib2020} defines \aid{FreeGroup} and
 \aid{PresentedGroup} (the quotient of a free group by the normal
@@ -214,7 +214,7 @@ easy to define on a setoid and not, in general, definable on a quotient.
 Since the library also targets the non-cubical standard library, we chose
 setoids; \S\ref{sec:setoids} discusses the choice further.
 
-\subsection{Formalized rewriting and completion}\label{sec:rel-rw}
+\subsection{Formalized Rewriting and Completion}\label{sec:rel-rw}
 
 The rewriting community has formalized its own meta-theory: IsaFoR/CeTA
 contains Knuth--Bendix orders and completion~\cite{sternagel2013kb} and
@@ -237,7 +237,7 @@ landmark directly ancestral to circuit presentations like ours; those
 developments are pen-and-paper, and mechanizing polygraphic coherence
 along the lines of this library is a possible direction for future work.
 
-\subsection{Related tools}\label{sec:tools}
+\subsection{Related Tools}\label{sec:tools}
 
 Two unverified web tools compute normal forms of the kind this
 library is built to prove correct and complete.  A
