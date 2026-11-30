@@ -35,27 +35,15 @@ rig-categorical completeness theorems for quantum programming
 languages~\cite{carette2024squareroots,fang2026hadamard} and the
 recent uniform simplification of the rule sets of six near-Clifford circuit
 fragments~\cite{blake2026simpler}.  Such proofs are long, regular, and
-computational.  They are therefore good candidates for machine checking,
-and a proof assistant with a strong evaluator can check much of them by
-computation.
+computational, which are therefore good candidates for machine checking.
 
 This paper reports on an Agda library for this purpose: a
 reusable formal framework for \emph{presentations of monoids and
 groups by generators and relations}, for \emph{normal forms}, and for
 \emph{completeness} of finite relation sets, with circuits (words of
-wire-indexed gates) as the motivating instance.  In plain terms, a circuit
-is a word of gates, a rule set is a datatype of axioms, and a normal form
-is a function on words with a section back; completeness then follows
-from soundness and the uniqueness of normal forms, and
-Section~\ref{sec:permutations} shows the whole route on permutation
-circuits.  The library is written in
+wire-indexed gates) as the motivating instance. The library is written in
 safe, axiom-free Agda~\cite{norell2007thesis,bove2009agda} on top of the
-Agda standard library~\cite{daggitt2025stdlib,agdastdlib}, and is being
-prepared for submission to the standard library; the semantic constructions it needed and
-the standard library lacked (semidirect products, amalgamated free products
-of monoids, group extensions, epimorphisms, the permutation group bundled as
-a group) are staged in a dedicated \texttt{ForStdlib} hierarchy.
-
+Agda standard library~\cite{daggitt2025stdlib,agdastdlib}.
 A presented monoid is a setoid on words rather than a quotient type, so
 the library is written in plain Agda, not cubical Agda.  The library
 computes with syntax, and its central devices (sections of normal forms,
@@ -63,16 +51,9 @@ coset representatives) are maps into the syntax, which need
 concrete representatives as values; \S\ref{sec:setoids} discusses the
 trade-off.
 
-\paragraph{Why this is a programming-languages problem.}
-Completeness of a circuit calculus licenses normal-form decision
-procedures, tells an optimizer that no valid rewrite is missing, and
-underlies the rig-categorical completeness theorems of recent
-POPLs~\cite{choudhury2022symmetries,carette2024squareroots,fang2026hadamard}.
-Our contribution is a design for presentations, normal forms, and
-completeness in a dependently typed language, validated on examples
-large enough to exercise every part of it.
 
 \subsection{Contributions}\label{sec:contributions}
+
 
 \begin{enumerate}
 \item[(0)] \textbf{A library for circuit normal forms and complete relation
@@ -96,23 +77,19 @@ large enough to exercise every part of it.
   obligations reduce to computation, checked by Agda's evaluator.
 
 \item[(2)] \textbf{A catalogue of verified presentations}
-  (\S\ref{sec:examples}).  Seven nontrivial example families, several of them
-  formalizing presentations from the research literature: cyclic groups
-  of every positive order (and $\mathbb{N}$ at order $0$);
-  symmetric groups $S_n$ presented as circuits, proved sound and
-  complete for a loose endofunction semantics and presented
-  for the group of permutations of $\mathsf{Fin}\;n$; wreath products
+  (\S\ref{sec:examples}).  Seven nontrivial example families, several
+  of them formalizing presentations from the research literature:
+  cyclic groups of every positive order (and $\mathbb{N}$ at order
+  $0$); symmetric groups $S_n$ presented as circuits, proved sound and
+  complete for a loose endofunction semantics and presented for the
+  group of permutations of $\mathsf{Fin}\;n$; wreath products
   $\mathbb{Z}_N \wr S_n$, the groups of \emph{signed permutations} and
-  their generalizations;
-  Pauli groups modulo phases, $(\mathbb{Z}_p \times \mathbb{Z}_p)^n$
-  for every prime $p$, assembled purely compositionally; and, as
-  amalgamated free products with verified alternating
-  normal forms, the presentations of the single-qubit and single-qutrit
-  Clifford+$T$ monoids and of $U_3(\mathbb{Z}[\tfrac12,i])$ from Bian
-  and Selinger's presentation of $U_n(\mathbb{Z}[\tfrac12,i])$~\cite{bian2021un}.
-  Every headline theorem is
-  restated, with its full type, in a single index module
-  \texttt{MainTheorems.agda}.
+  their generalizations; Pauli groups modulo phases,
+  $(\mathbb{Z}_p \times \mathbb{Z}_p)^n$ for every prime $p$,
+  assembled purely compositionally; and, as amalgamated free products
+  with verified alternating normal forms, the presentations of the
+  single-qubit and single-qutrit Clifford+$T$ monoids and of the
+  monoid $U_3(\mathbb{Z}[\tfrac12,i])$.
 
 \item[(3)] \textbf{Monoid-level amalgamation and
     Reidemeister--Schreier.}  We formalize coset tables, the
@@ -124,15 +101,15 @@ large enough to exercise every part of it.
     bian2023thesis}; here each construction is a reusable module with its
   hypotheses packaged as a record.
 
-\item[(4)] \textbf{Presentation theorems for the product constructions.}
-  The library builds relation sets for direct, semidirect, $n$-fold, and
-  amalgamated free products from those of the factors, and lifts normal
-  forms through each construction.  For each, we also prove the
-  \emph{semantic} presentation theorem: if the factors' relation sets
-  present groups, the constructed relation set presents the corresponding
-  product of those groups.  A further theorem does the same for an
-  arbitrary group extension, given the normalization and realization data
-  of \S\ref{sec:constructions}.
+\item[(4)] \textbf{Presentation theorems for the product
+    constructions.}  The library builds relation sets for direct,
+  $n$-fold direct, semidirect, and amalgamated free products from
+  those of the factors, and lifts normal forms through each
+  construction.  For each, we also prove the presentation theorem: if
+  the factors' relation sets present groups, the constructed relation
+  set presents the corresponding product of those groups.  A further
+  theorem does the same for an arbitrary group extension, given the
+  normalization and realization data of \S\ref{sec:constructions}.
 
 \item[(5)] \textbf{New constructions and theorems for the standard
   library.}  The semantic
@@ -146,27 +123,29 @@ large enough to exercise every part of it.
   \aid{Group} (\S\ref{sec:forstdlib}).
 \end{enumerate}
 
-Everything stated as a theorem in this paper typechecks with the flags
+All headline results in this paper are collected in a single index
+module \texttt{MainTheorems.agda}. Each typechecks with the flags
 \texttt{-{}-cubical-compatible} and \texttt{-{}-safe}: there are no
 postulates, no unfinished holes, and no appeals to classical axioms
-anywhere in the development described here.  The development is also
-constructive: normal forms and their sections
-compute, so a normal form with decidable equality gives a decision procedure
-for the word problem of its theory.  Wherever a statement in this
-paper is not formalized, the text says so explicitly, and
+anywhere in the development.  Therefore, the development is
+constructive and in particular, normal forms and their sections
+compute, so a normal form with decidable equality gives a decision
+procedure for the word problem of its theory.  Wherever a statement in
+this paper is not formalized, the text says so explicitly, and
 \S\ref{sec:threats} discusses the main such gap.
+
 
 \subsection{Paper outline}
 
-Section~\ref{sec:permutations} walks through the permutation case study.
-Section~\ref{sec:preliminaries} recalls the group theory behind the design:
-normal forms from subgroup chains and transversals, and their mixed-radix
-reading.  Section~\ref{sec:design} presents the library layer by layer:
-words and presentations, the zoo of normal-form witnesses, inductively
-defined circuits, the Reidemeister--Schreier engine, and the product
-constructions with their presentation theorems.  Section~\ref{sec:examples}
-is the catalogue of verified results, with pointers into
-\texttt{MainTheorems.agda}.  Section~\ref{sec:related} surveys related work
-and compares with other formalizations.  Section~\ref{sec:discussion}
-discusses design decisions, statistics, and lessons learned, and
-Section~\ref{sec:conclusion} concludes.
+Section~\ref{sec:permutations} walks through the permutation case
+study.  Section~\ref{sec:preliminaries} recalls the group theory
+behind the design: normal forms from subgroup chains and transversals,
+and their mixed-radix reading.  Section~\ref{sec:design} presents the
+library layer by layer: words and presentations, the zoo of
+normal-form witnesses, inductively defined circuits, the
+Reidemeister--Schreier engine, and the product constructions with
+their presentation theorems.  Section~\ref{sec:examples} is the
+catalogue of verified results. Section~\ref{sec:related} surveys
+related work and compares with other formalizations.
+Section~\ref{sec:discussion} discusses design decisions, statistics,
+and lessons learned, and Section~\ref{sec:conclusion} concludes.

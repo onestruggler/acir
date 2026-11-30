@@ -1,8 +1,7 @@
 A set of equations between circuits is \emph{complete} if it derives every
-true equation.  Completeness proofs are among the most computation-heavy in
-the theory of quantum computing: they rely on normal forms and on long
-case analyses showing that every rule application interacts correctly with
-every normal form.  Recent completeness proofs come with appendices hundreds
+true equation.  In a normal-form proof of completeness, much of the work
+lies in showing how to reduce a normal form after adjoining one more gate.
+Recent completeness proofs come with appendices hundreds
 of pages long, produced and checked by hand.  This paper presents an Agda
 library that mechanizes the mathematics these proofs rest on: monoid and group
 presentations by generators and relations, normal forms, and completeness of
