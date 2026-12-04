@@ -52,9 +52,9 @@
 
 \path[sc card] (.20,1.00) rectangle (6.02,2.95);
 \node[sc title] at (3.11,2.62) {3. Compare both sides of every rule};
-\node[sc text] at (3.11,2.25) {For each $(u=v)\in\mathcal R$, check};
+\node[sc text] at (3.11,2.25) {For each $(C=C')\in\mathcal R$, check};
 \node[sc math,font=\fontsize{12}{13}\selectfont] at (3.11,1.80)
-  {$\llbracket u\rrbracket=\llbracket v\rrbracket$};
+  {$\llbracket C\rrbracket=\llbracket C'\rrbracket$};
 \node[sc text,text=scGreenText,
   font=\sffamily\bfseries\fontsize{7.7}{9.1}\selectfont] at (3.11,1.28)
   {Every $\mathcal R$-rewrite preserves its matrix.};
