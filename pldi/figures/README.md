@@ -30,6 +30,15 @@ The `.tikz` files here are of two kinds.
 rules and canonical forms (`lafont-*.tex`), for Section 3 (the introduction
 to the framework on the alternating groups) and Section 7, after checking
 each against the permutations it draws.
+`xcxccx/draw_derivation.py` writes the example derivation of Section 6.3
+(`deriv-move-*.tex`, the three moves of the search as circuits, and
+`deriv-steps.tex`, the Agda derivation `G752` with the word after each
+step). It reads `Examples/Groups/Alt16-RevCir/Four/Part*.agda`, replays
+all 788 generated derivations on strings, and checks every number that the
+paragraph states (the Gray-code positions of Section 6.2, the positions the
+Toffoli gate exchanges, 788 equations and 15,607 steps, 119 and 1,498 for
+the Toffoli equation, 3 and 24 to 27 moves). Run it from anywhere with
+`python3`; it needs only `draw_canon.py` beside it.
 
 ## Notes on Figure 2 (`qubit-fragments.tikz`)
 

@@ -727,7 +727,15 @@ of the Toffoli gate in \Cref{fig:xcxccx-canon}(b).}
 For four-wire circuits, the positions are the sixteen bit strings.
 We number them along the reflected Gray code: position~$i$ is the
 bit string representing $i\oplus\lfloor i/2\rfloor$, where $\oplus$
-here means bitwise exclusive-or. Consecutive positions differ on
+here means bitwise exclusive-or. Written out, the positions
+$0,1,\dots,15$ are the bit strings
+\[
+\mbox{\small\setlength{\arraycolsep}{3.2pt}$\begin{array}{@{}*{16}{c}@{}}
+0&1&2&3&4&5&6&7&8&9&10&11&12&13&14&15\\
+0000&0001&0011&0010&0110&0111&0101&0100&1100&1101&1111&1110&1010&1011&1001&1000
+\end{array}$}
+\]
+Consecutive positions differ on
 one wire. Each cycle $\omega_i$ is realized by a circuit $\Omega_i$,
 which we prove equal modulo~$\mathcal{R}$ to a commutator of two
 Toffoli gates, possibly with open controls
@@ -739,7 +747,10 @@ the \emph{canonical circuit} $\mathrm{Can}(j_0,\dots,j_{13})$.
 Every four-wire circuit $C$ is equal modulo~$\mathcal{R}$ to exactly one canonical circuit, the one with the targets of the permutation that $C$ carries out. Moreover, $(j_0,\dots,j_{13})\mapsto\llbracket\mathrm{Can}(j_0,\dots,j_{13})\rrbracket$ is a bijection from the $16!/2$ tuples of targets onto $\mathrm{Alt}(16)$.
 \end{theorem}
 
-For example, the Toffoli in \Cref{fig:xcxccx-canon}(b) exchanges
+For example, the Toffoli in \Cref{fig:xcxccx-canon}(b) has its
+controls on wires 2 and~1 and its target on wire~0. It flips the
+last bit of a bit string exactly when the two middle bits are both~$1$,
+so it exchanges $0110$ with $0111$, and $1111$ with $1110$. These are
 positions 4 and~5, and 10 and~11. Its permutation has canonical
 form $\omega_9\,\omega_8\,\omega_7\,\omega_6\,\omega_5\,\omega_4$:
 six stairs of one cycle each, with the remaining stairs empty.
@@ -850,6 +861,82 @@ derivations and bounded search for the four-wire relations.
 They also expand intermediate lemmas into steps of the engine.
 The four-wire output contains 788 equations and 15,607 steps,
 which Agda replays in about 20~seconds.
+
+\paragraph{An Example Derivation}
+\Cref{fig:xcxccx-derivation} shows part of one of the 111
+derivations, as the search finds it and as Agda checks it.
+The equation expresses the basic Toffoli gate as a product of cycles,
+$\CCX=\Omega_5\,\Omega_4\,\Omega_7\,\Omega_6\,\Omega_9\,\Omega_8$.
+Its right-hand side has the cycles of the canonical circuit in
+\Cref{fig:xcxccx-canon}(b) in another order; the two are equal by
+the relations between the cycles.
+For even~$i\le12$, the positions $i,\dots,i+3$ are the corners of a face
+of the 4-cube, and $\Omega_{i+1}\,\Omega_i$ exchanges $i$ with $i+1$,
+and $i+2$ with $i+3$. A single Toffoli gate $t_i$ does the same.
+The gates $t_4$, $t_6$, and $t_8$ are drawn in
+\Cref{fig:xcxccx-derivation}(a). Their product exchanges
+positions 4 and~5, and 10 and~11, as $\CCX$ does.
+The derivation therefore has two parts: $\CCX=t_4\,t_6\,t_8$, and
+$t_i=\Omega_{i+1}\,\Omega_i$ for $i=4,6,8$.
+
+The figure shows the first part in full.
+The search works with Toffoli and CNOT gates on any wires, with
+filled or open controls. It reduces the circuit
+$\CCX\,t_8\,t_6\,t_4$, which denotes the identity, to the empty
+circuit in three moves.
+Move~(1) exchanges the first two gates by a lemma derived earlier:
+two Toffoli gates with the same target and one common control commute.
+Moves (2) and~(3) are equalities between circuits on three of the four
+wires, which hold by completeness on three wires. Both say, as
+\xrule{4} does, that two Toffoli gates that differ in the polarity of
+one control make a CNOT.
+
+The scripts expand the three moves into the eleven steps of
+\Cref{fig:xcxccx-derivation}(b). These act on lists of generators,
+where a gate in another placement is a generator between swaps and NOT
+gates. A step \aid{rw} applies an earlier equation at the given
+position, and \aid{rwˢ} applies it backwards. Here the equations are
+\aid{I3}, which says that $t_8\,t_8$ is the identity, \aid{P46},
+the lemma of move~(1) in the form $(\CCX\,t_8)^2=\varepsilon$, and a
+structural law. A step \aid{bo} or \aid{to} replaces a circuit on the
+bottom or top three wires by one with the same permutation, which
+Agda decides by evaluating both on the eight bit strings. A step
+\aid{hs} relates two circuits of swaps and NOT gates, and \aid{fr}
+changes the swaps and NOT gates around a gate; Agda evaluates a
+Boolean side condition for each.
+
+Four more steps turn the result into $\CCX=t_4\,t_6\,t_8$.
+The second part is larger: the search needs 24 to 27 moves for each
+equation $t_i=\Omega_{i+1}\,\Omega_i$.
+In all, this one equation rests on 119 of the 788 generated equations
+and 1{,}498 of the 15{,}607 steps.
+
+\begin{figure}[!htbp]
+\centering
+\small
+\textup{(a)}\quad\input{figures/xcxccx/deriv-move-0}\xmove{1}\input{figures/xcxccx/deriv-move-1}\xmove{2}\input{figures/xcxccx/deriv-move-2}\xmove{3}\input{figures/xcxccx/deriv-move-3}\unskip
+\par\vspace{1em}
+{\footnotesize\textup{(b)}\quad\input{figures/xcxccx/deriv-steps}\unskip}
+\caption{A generated derivation: the circuit $\CCX\,t_8\,t_6\,t_4$ is
+equal modulo~$\mathcal{R}$ to the empty circuit.
+(a)~The three moves that the search finds. Move~(1) uses a lemma
+derived earlier, and moves (2) and~(3) are equalities on three of
+the four wires.
+(b)~The same derivation as Agda checks it, with the list of generators
+after each step, the move that the step belongs to, and its effect.
+One letter stands for one generator: \texttt{T} is $\CCX$, the Toffoli
+gate with controls on wires 2 and~1 and target on wire~0; \texttt{c}
+is the CNOT with control on wire~1 and target on wire~0; \texttt{b},
+\texttt{d}, and \texttt{f} are the NOT gates $\X_1$, $\X_2$, and
+$\X_3$ on wires 1, 2, and~3; \texttt{t} and \texttt{u} are the swaps
+$\sigma_1$ of wires 1 and~2 and $\sigma_2$ of wires 2 and~3.
+So \texttt{tuTut} is $t_8$, \texttt{bTb} is $t_6$, \texttt{ftuTutf}
+is $t_4$, and \texttt{tct} is the CNOT of move~(2).
+The step \aid{to} reads its strings one wire up, so its \texttt{tt}
+is \texttt{uu}.}
+\label{fig:xcxccx-derivation}
+\Description{Two parts. The first is a chain of four circuits on four wires, joined by equals signs numbered 1 to 3. The first circuit has four Toffoli gates with target on wire 0: one with controls on wires 2 and 1, then t8 with controls on wires 3 and 2, then t6 with a filled control on wire 2 and an open control on wire 1, then t4 with an open control on wire 3 and a filled control on wire 2. In the second circuit the first two gates have changed places. In the third circuit the middle two gates are replaced by a CNOT with control on wire 2 and target on wire 0. The fourth circuit is empty. The second part is a listing of the Agda derivation named G752, of eleven rewrite steps, with beside each step the string of letters that the step produces, from TtuTutbTbftuTutf down to the empty string, the number of the move that it belongs to, and a few words on its effect.}
+\end{figure}
 
 % \paragraph{Implementation}\label{app:xcxccx-impl}
 % Agda checks the formalization with its \texttt{-{}-safe} flag in
