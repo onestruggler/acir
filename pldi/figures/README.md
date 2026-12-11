@@ -30,15 +30,19 @@ The `.tikz` files here are of two kinds.
 rules and canonical forms (`lafont-*.tex`), for Section 3 (the introduction
 to the framework on the alternating groups) and Section 7, after checking
 each against the permutations it draws.
-`xcxccx/draw_derivation.py` writes the example derivation of Section 6.3
-(`deriv-move-*.tex`, the three moves of the search as circuits, and
-`deriv-steps.tex`, the Agda derivation `G752` with the word after each
-step). It reads `Examples/Groups/Alt16-RevCir/Four/Part*.agda`, replays
-all 788 generated derivations on strings, and checks every number that the
-paragraph states (the Gray-code positions of Section 6.2, the positions the
-Toffoli gate exchanges, 788 equations and 15,607 steps, 119 and 1,498 for
-the Toffoli equation, 3 and 24 to 27 moves). Run it from anywhere with
-`python3`; it needs only `draw_canon.py` beside it.
+`xcxccx/draw_derivation.py` writes the example derivation of Section 6.3,
+Lafont's relation that the cycle of the points 9, 10, 11 has order three and
+the derivation of its translation (`deriv-lafont-*.tex`, the relation with
+one strand per point; `deriv-lemma-*.tex`, the lemma of step (2);
+`deriv-0.tex` to `deriv-6.tex`, the circuits of the six steps). It checks
+each step on the sixteen states and against the stored searches of
+`Examples/Groups/Alt16-RevCir/gen/search`, reads `Four/Part*.agda` there,
+replays all 788 generated derivations on strings, and checks every number
+that the text states (the Gray-code positions of Section 6.2, the positions
+the Toffoli gate exchanges, 788 equations and 15,607 steps, 76 and 1,149
+for this relation, 17, 27, 54 and 77 moves, 311 steps). Run it from
+anywhere with `python3`; it needs `draw_canon.py` and `draw_lafont.py`
+beside it.
 
 ## Notes on Figure 2 (`qubit-fragments.tikz`)
 

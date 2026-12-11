@@ -863,79 +863,71 @@ The four-wire output contains 788 equations and 15,607 steps,
 which Agda replays in about 20~seconds.
 
 \paragraph{An Example Derivation}
-\Cref{fig:xcxccx-derivation} shows part of one of the 111
-derivations, as the search finds it and as Agda checks it.
-The equation expresses the basic Toffoli gate as a product of cycles,
-$\CCX=\Omega_5\,\Omega_4\,\Omega_7\,\Omega_6\,\Omega_9\,\Omega_8$.
-Its right-hand side has the cycles of the canonical circuit in
-\Cref{fig:xcxccx-canon}(b) in another order; the two are equal by
-the relations between the cycles.
-For even~$i\le12$, the positions $i,\dots,i+3$ are the corners of a face
-of the 4-cube, and $\Omega_{i+1}\,\Omega_i$ exchanges $i$ with $i+1$,
-and $i+2$ with $i+3$. A single Toffoli gate $t_i$ does the same.
-The gates $t_4$, $t_6$, and $t_8$ are drawn in
-\Cref{fig:xcxccx-derivation}(a). Their product exchanges
-positions 4 and~5, and 10 and~11, as $\CCX$ does.
-The derivation therefore has two parts: $\CCX=t_4\,t_6\,t_8$, and
-$t_i=\Omega_{i+1}\,\Omega_i$ for $i=4,6,8$.
+\Cref{fig:xcxccx-derivation} follows one of the 105 relations between
+the cycles from Lafont's presentation to the seven rules.
+The simplest relation of Lafont's presentation says that every cycle
+has order three: $\omega_i\,\omega_i\,\omega_i=\varepsilon$.
+Part~(a) of the figure draws it for $i=9$.
+The translation replaces the cycle $\omega_9$ by the circuit
+$\Omega_9$, so the translated relation contains the equation
+$\Omega_9\,\Omega_9\,\Omega_9=\varepsilon$ between four-wire circuits.
+With $\Omega_9$ in the commutator form of \Cref{fig:xcxccx-canon}(a),
+its left-hand side is the circuit of twelve Toffoli gates at the start
+of part~(c). Part~(c) reduces this circuit to the empty circuit in six
+steps.
 
-The figure shows the first part in full.
-The search works with Toffoli and CNOT gates on any wires, with
-filled or open controls. It reduces the circuit
-$\CCX\,t_8\,t_6\,t_4$, which denotes the identity, to the empty
-circuit in three moves.
-Move~(1) exchanges the first two gates by a lemma derived earlier:
-two Toffoli gates with the same target and one common control commute.
-Moves (2) and~(3) are equalities between circuits on three of the four
-wires, which hold by completeness on three wires. Both say, as
-\xrule{4} does, that two Toffoli gates that differ in the polarity of
-one control make a CNOT.
+Step~(1) rewrites each $\Omega_9$ as another commutator, $P\,Q\,P\,Q$.
+The Toffoli gates $P$ and~$Q$ are those of \Cref{fig:xcxccx-canon}(a)
+with wires 2 and~3 exchanged.
+Step~(2) uses the lemma of part~(b) twice: it replaces
+$P\,Q\,P\,Q\,P$ by $c\,Q\,P\,Q\,c$, where $c$ is a CNOT.
+Step~(3) replaces the five gates $Q\,c\,Q\,c\,Q$ by one Toffoli
+gate~$P'$.
+Step~(4) exchanges $P$ and~$P'$, two Toffoli gates with the same target
+and one common control.
+Step~(5) deletes $P\,P$, and step~(6) deletes the six gates that remain.
 
-The scripts expand the three moves into the eleven steps of
-\Cref{fig:xcxccx-derivation}(b). These act on lists of generators,
-where a gate in another placement is a generator between swaps and NOT
-gates. A step \aid{rw} applies an earlier equation at the given
-position, and \aid{rwˢ} applies it backwards. Here the equations are
-\aid{I3}, which says that $t_8\,t_8$ is the identity, \aid{P46},
-the lemma of move~(1) in the form $(\CCX\,t_8)^2=\varepsilon$, and a
-structural law. A step \aid{bo} or \aid{to} replaces a circuit on the
-bottom or top three wires by one with the same permutation, which
-Agda decides by evaluating both on the eight bit strings. A step
-\aid{hs} relates two circuits of swaps and NOT gates, and \aid{fr}
-changes the swaps and NOT gates around a gate; Agda evaluates a
-Boolean side condition for each.
+Steps (3), (5), and~(6) replace a circuit on three of the four wires by
+a circuit with the same permutation, which completeness on three wires
+justifies.
+Steps (1), (2), and~(4) use lemmas on four wires.
+The search derives such lemmas one after another, starting from
+rule~\xrule{7}: each derivation consists of three-wire steps and uses
+of the lemmas found before it. It takes 17 moves for the lemma of
+step~(1), 27 for that of part~(b), and 54 for that of step~(4).
 
-Four more steps turn the result into $\CCX=t_4\,t_6\,t_8$.
-The second part is larger: the search needs 24 to 27 moves for each
-equation $t_i=\Omega_{i+1}\,\Omega_i$.
-In all, this one equation rests on 119 of the 788 generated equations
-and 1{,}498 of the 15{,}607 steps.
+With the lemma of part~(b) written out both times, steps (2) to~(6)
+are 77 moves of the search, which the scripts expand into 311 steps of
+the proof engine.
+In all, the generated proof of this one equation uses 76 of the 788
+equations and 1{,}149 of the 15{,}607 steps.
+The same relation for the other thirteen cycles follows from it by
+conjugation with NOT gates and swaps.
 
 \begin{figure}[!htbp]
 \centering
 \small
-\textup{(a)}\quad\input{figures/xcxccx/deriv-move-0}\xmove{1}\input{figures/xcxccx/deriv-move-1}\xmove{2}\input{figures/xcxccx/deriv-move-2}\xmove{3}\input{figures/xcxccx/deriv-move-3}\unskip
-\par\vspace{1em}
-{\footnotesize\textup{(b)}\quad\input{figures/xcxccx/deriv-steps}\unskip}
-\caption{A generated derivation: the circuit $\CCX\,t_8\,t_6\,t_4$ is
-equal modulo~$\mathcal{R}$ to the empty circuit.
-(a)~The three moves that the search finds. Move~(1) uses a lemma
-derived earlier, and moves (2) and~(3) are equalities on three of
-the four wires.
-(b)~The same derivation as Agda checks it, with the list of generators
-after each step, the move that the step belongs to, and its effect.
-One letter stands for one generator: \texttt{T} is $\CCX$, the Toffoli
-gate with controls on wires 2 and~1 and target on wire~0; \texttt{c}
-is the CNOT with control on wire~1 and target on wire~0; \texttt{b},
-\texttt{d}, and \texttt{f} are the NOT gates $\X_1$, $\X_2$, and
-$\X_3$ on wires 1, 2, and~3; \texttt{t} and \texttt{u} are the swaps
-$\sigma_1$ of wires 1 and~2 and $\sigma_2$ of wires 2 and~3.
-So \texttt{tuTut} is $t_8$, \texttt{bTb} is $t_6$, \texttt{ftuTutf}
-is $t_4$, and \texttt{tct} is the CNOT of move~(2).
-The step \aid{to} reads its strings one wire up, so its \texttt{tt}
-is \texttt{uu}.}
+\textup{(a)}\quad\input{figures/xcxccx/deriv-lafont-l}\xeq\input{figures/xcxccx/deriv-lafont-r}\unskip
+\hspace{1.2cm}%
+\textup{(b)}\quad\input{figures/xcxccx/deriv-lemma-l}\xeq\input{figures/xcxccx/deriv-lemma-r}\unskip
+\par\vspace{1.2em}
+\begin{tabular}{@{}l@{\quad}l@{}}
+\textup{(c)} & \input{figures/xcxccx/deriv-0}\xmove{1}\input{figures/xcxccx/deriv-1}\\\noalign{\vskip 1em}
+ & \xmove{2}\input{figures/xcxccx/deriv-2}\xmove{3}\input{figures/xcxccx/deriv-3}\\\noalign{\vskip 1em}
+ & \xmove{4}\input{figures/xcxccx/deriv-4}\xmove{5}\input{figures/xcxccx/deriv-5}\xmove{6}\input{figures/xcxccx/deriv-6}
+\end{tabular}
+\caption{A relation of Lafont's presentation and the derivation of its
+translation.
+(a)~The relation $\omega_9\,\omega_9\,\omega_9=\varepsilon$, drawn with
+one strand per position as in \Cref{fig:xcxccx-lafont}.
+(b)~A lemma on four wires that the search finds,
+$P\,Q\,P\,Q\,P=c\,Q\,P\,Q\,c$.
+(c)~The translated relation
+$\Omega_9\,\Omega_9\,\Omega_9=\varepsilon$, derived in six steps.
+The letter under a gate is its name: $P$, $Q$, and $P'$ are Toffoli
+gates, and $c$ is a CNOT. All equalities hold modulo~$\mathcal{R}$.}
 \label{fig:xcxccx-derivation}
-\Description{Two parts. The first is a chain of four circuits on four wires, joined by equals signs numbered 1 to 3. The first circuit has four Toffoli gates with target on wire 0: one with controls on wires 2 and 1, then t8 with controls on wires 3 and 2, then t6 with a filled control on wire 2 and an open control on wire 1, then t4 with an open control on wire 3 and a filled control on wire 2. In the second circuit the first two gates have changed places. In the third circuit the middle two gates are replaced by a CNOT with control on wire 2 and target on wire 0. The fourth circuit is empty. The second part is a listing of the Agda derivation named G752, of eleven rewrite steps, with beside each step the string of letters that the step produces, from TtuTutbTbftuTutf down to the empty string, the number of the move that it belongs to, and a few words on its effect.}
+\Description{Three parts. Part a: three strands labelled 9, 10, and 11 pass through three grey boxes, each labelled omega 9; each box moves the two lower strands up one place and brings the top strand down, and after the three boxes every strand is back at its own height; this equals three straight strands. Part b: a circuit on four wires of five Toffoli gates P, Q, P, Q, P equals the circuit c, Q, P, Q, c, where P has its controls on wires 2 and 0 and its target on wire 1, Q has its controls on wires 3 and 1 and its target on wire 0, and c is a CNOT with its control on wire 0 and its target on wire 1. Part c: a chain of seven circuits on four wires joined by equals signs numbered 1 to 6. The first is twelve Toffoli gates in three groups of four, each group labelled Omega 9 and consisting of a gate with controls on wires 3 and 0 and target on wire 1 and a gate with controls on wires 2 and 1 and target on wire 0, both twice. The second is P, Q six times. The third is c, Q, P, Q, c, Q twice. The fourth is c, Q, P, P prime, P, Q, c, Q, where P prime is a Toffoli gate with controls on wires 3 and 0 and target on wire 1. The fifth is c, Q, P prime, P, P, Q, c, Q. The sixth is c, Q, P prime, Q, c, Q. The seventh is the empty circuit.}
 \end{figure}
 
 % \paragraph{Implementation}\label{app:xcxccx-impl}

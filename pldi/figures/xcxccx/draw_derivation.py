@@ -2,35 +2,47 @@
 """Draw the example derivation of Section 6 (fig:xcxccx-derivation) and
 check everything that the text says about it.
 
-The example is the gate equation of the Toffoli gate, one of the 111
-equations of the translated relation:
+The example is one of the 105 relations between the cycles: Lafont's
+relation that a cycle has order three, for the cycle of the points
+9, 10, 11,
 
-    CCX = Omega_5 Omega_4  Omega_7 Omega_6  Omega_9 Omega_8.
+    omega_9 omega_9 omega_9 = 1,
 
-Its generated derivation (gate-CCX0 in Four/Part14.agda) rewrites CCX to
-t_4 t_6 t_8 and each t_i to Omega_{i+1} Omega_i.  The figure shows the
-lemma behind the first step, G752: the word CCX t_8 t_6 t_4 is reduced
-to the empty word, in three moves of the search and in eleven steps of
-the engine.
+whose translation is the equation Omega_9 Omega_9 Omega_9 = 1 between
+four-wire circuits.  Its generated derivation (order-9 in
+Four/Part8.agda) is drawn as a chain of circuits:
+
+  (1)  each Omega_9, the commutator A B A B of fig:xcxccx-canon, is the
+       commutator P Q P Q                             (lemma F480)
+  (2)  P Q P Q P = c Q P Q c, twice    (macro_L1.json, found by search)
+  (3)  Q c Q c Q = P', on the wires 0 1 3
+  (4)  P P' = P' P                                    (pair lemma P97)
+  (5)  P P = 1, on the wires 0 1 2
+  (6)  c Q P' Q c Q = 1, on the wires 0 1 3
+
+Steps (2) to (6) are the relator `order` of gen/search (order.py: the
+lemmas L1, L1 and Tz, then three-wire steps), Z455 in the Agda.
 
 Writes, next to this file,
 
-  deriv-move-0.tex .. deriv-move-3.tex   the words of the three moves
-  deriv-steps.tex                        G752 as Agda has it, with the
-                                         word after each step
+  deriv-lafont-l.tex, deriv-lafont-r.tex   Lafont's relation, one strand
+                                           for each point
+  deriv-lemma-l.tex, deriv-lemma-r.tex     the lemma of step (2)
+  deriv-0.tex .. deriv-6.tex               the circuits of the chain
 
-The steps are read from the Agda source and replayed here, on strings
-and on the sixteen states, and so are all 788 generated derivations;
-the numbers that the text quotes are asserted.  Python 3, no
-dependencies:  python draw_derivation.py
+Every step is checked on the sixteen states and against the stored
+results of the search, the generated Agda is read and all 788
+derivations are replayed on strings, and the numbers that the text
+quotes are asserted.  Python 3, no dependencies:
+python draw_derivation.py
 
-Conventions as in draw_canon.py.  A letter is a generator on four wires
-(Letters.agda): a b d f are X on the wires 0 1 2 3; c e g are CX with
-target 0 1 2 and the control one wire up; s t u swap the wires 0 1, 1 2,
-2 3; T U are CCX with target 0 1 and the controls above it.
+Conventions as in draw_canon.py.  A letter of the Agda is a generator on
+four wires (Letters.agda): a b d f are X on the wires 0 1 2 3; c e g are
+CX with target 0 1 2 and the control one wire up; s t u swap the wires
+0 1, 1 2, 2 3; T U are CCX with target 0 1 and the controls above it.
 """
 import glob
-import os
+import json
 import re
 import sys
 from pathlib import Path
@@ -39,8 +51,10 @@ sys.dont_write_bytecode = True
 OUT = Path(__file__).resolve().parent
 sys.path.insert(0, str(OUT))
 import draw_canon as D          # noqa: E402
+import draw_lafont as L         # noqa: E402
 
 AGDA = OUT.parents[2] / 'Examples' / 'Groups' / 'Alt16-RevCir'
+SEARCH = AGDA / 'gen' / 'search'
 
 X, SW, CCX = D.X, D.SW, D.CCX
 LETTER = {'a': X(0), 'b': X(1), 'd': X(2), 'f': X(3),
@@ -54,6 +68,10 @@ def gates(word):
     return [LETTER[x] for x in word]
 
 
+def wires(word):
+    return {w for g in word for w in [g[1]] + [c for c, _ in g[2]]}
+
+
 # ---------------------------------------------------------------------
 # The generated derivations: Four/Part*.agda.
 
@@ -62,7 +80,7 @@ def part_no(path):
 
 
 def read_lemmas():
-    lemmas = {}
+    lemmas, comments = {}, []
     for path in sorted(glob.glob(str(AGDA / 'Four' / 'Part*.agda')), key=part_no):
         lines = Path(path).read_text(encoding='utf-8').splitlines()
         i = 0
@@ -71,6 +89,7 @@ def read_lemmas():
             if m:
                 name, l, r = m.groups()
                 assert lines[i - 1] == name + ' : Eqn 4', name
+                comments.append(lines[i - 2])
                 steps = []
                 i += 1
                 while lines[i].strip() != 'refl':
@@ -82,7 +101,7 @@ def read_lemmas():
                     i += 1
                 lemmas[name] = (l, r, steps)
             i += 1
-    return lemmas
+    return lemmas, comments
 
 
 def external():
@@ -135,87 +154,94 @@ def closure(name, lemmas, seen):
 
 
 # ---------------------------------------------------------------------
-# Drawing: draw_canon's picture, with a label under a gate.
+# The stored results of the search: gen/search/*.json.  A placed gate is
+# named there by its controls and its target, `0~3>1` for the gate with
+# target 1, a filled control on wire 0 and an open control on wire 3.
 
-def write(name, columns, labels=None, wires=False):
-    """columns: the gates, one for each column; labels: column -> text."""
-    pic = D.picture([(None, [[g] for g in columns] or [[]])], labels=wires)
-    extra = []
-    for k, text in sorted((labels or {}).items()):
-        x = D.MARGIN + D.SPACING / 2 + k * D.SPACING
-        extra.append(r'\node[anchor=north,font=\scriptsize,inner sep=0pt] at (%.3f,%.3f) {$%s$};'
-                     % (x, -3 * D.WIRESTEP - .17, text))
-    end = r'\end{tikzpicture}'
-    assert pic.endswith(end)
-    pic = pic[:-len(end)] + ''.join(e + '\n' for e in extra) + end
-    (OUT / (name + '.tex')).write_text(
-        '% Generated by draw_derivation.py.\n' + pic + '\n',
-        encoding='utf-8', newline='\r\n')          # the files are kept CRLF
+def named(s):
+    m = re.fullmatch(r'((?:~?\d)*)>(\d)', s)
+    assert m, s
+    return X(int(m.group(2)), *((int(w), 0 if neg else 1)
+                                for neg, w in re.findall(r'(~?)(\d)', m.group(1))))
+
+
+def stored(name):
+    d = json.load(open(SEARCH / ('macro_%s.json' % name)))
+    assert d['found'] and d['checked'], name
+
+    def word(ids):
+        return [named(d['gates'][i]) for i in ids]
+    return d, word
 
 
 # ---------------------------------------------------------------------
 # The example.
 
-T4 = X(0, (3, 0), (2, 1))       # t_4: positions 4 5 and 6 7
-T6 = X(0, (2, 1), (1, 0))       # t_6: positions 6 7 and 8 9
-T8 = X(0, (3, 1), (2, 1))       # t_8: positions 8 9 and 10 11
-CX20 = X(0, (2, 1))
-SPELL = {'T': CCX, 'tuTut': T8, 'bTb': T6, 'ftuTutf': T4, 'tct': CX20}
+A = X(1, (3, 1), (0, 1))        # Omega_9 = A B A B, as fig:xcxccx-canon has it
+B = CCX
+P = X(1, (2, 1), (0, 1))        # Omega_9 = P Q P Q
+Q = X(0, (3, 1), (1, 1))
+CN = X(1, (0, 1))               # c, the CNOT from wire 0 to wire 1
+P1 = X(1, (3, 1), (0, 1))       # P'
+NAME = {P: 'P', Q: 'Q', CN: 'c', P1: "P'"}
 
-# G752 as the figure prints it: the step, the word after it cut into
-# pieces, the move of the search that it belongs to, and a gloss.
-START = ['T', 'tuTut', 'bTb', 'ftuTutf']
-ROWS = [
-    ('rwˢ 0 I3', 'tuTut tuTut T tuTut bTb ftuTutf', 1,
-     r'insert $t_8\,t_8$'),
-    ('bo 5 "" "TT"', 'tuTut T T tuTut T tuTut bTb ftuTutf', 1,
-     r'insert $\CCX\,\CCX$'),
-    ('rw 6 P46', 'tuTut T bTb ftuTutf', 1,
-     r'delete $(\CCX\,t_8)^2$'),
-    ('bo 5 "TbTb" "tct"', 'tuTut tct ftuTutf', 2,
-     r'$\CCX\,t_6$ is a CNOT'),
-    ('to 6 "" "tt"', 'tuTut t uu ct ftuTutf', 3,
-     r'insert $\sigma_2\,\sigma_2$'),
-    ('rw 7 comm-ex2-cx0', 'tuTut tucut ftuTutf', 3,
-     r'$\sigma_2$ passes the CNOT'),
-    ('fr 10 "ftu" "tu" "T" "dTd"', 'tuTut tucut tudTdut', 3,
-     r'$\X_3$ moves inside'),
-    ('hs 3 "uttu" ""', 'tuT cut tudTdut', 3, 'swaps cancel'),
-    ('hs 4 "uttu" ""', 'tu TcdTd ut', 3, 'swaps cancel'),
-    ('bo 2 "TcdTd" ""', 'tu ut', 3, 'three-wire identity'),
-    ('hs 0 "tuut" ""', '', 3, 'swaps cancel'),
-]
+LEMMA = ([P, Q, P, Q, P], [CN, Q, P, Q, CN])
 
 
-def tt(s):
-    """Agda text in a typewriter cell."""
-    for a, b in (('ˢ', r'\textsuperscript{s}'), ('ℓ', r'$\ell$'),
-                 ('∷', r'$::$'), ('"', r'\textquotedbl{}'), ('-', r'\mbox{-}')):
-        s = s.replace(a, b)
-    return r'\texttt{%s}' % s
+def chain():
+    """The circuits of the figure, each cut into the groups that are drawn
+    a little apart, and the check of the step that leads to the next."""
+    perm, IDENT = D.perm, D.IDENT
+    l, r = LEMMA
+    r0 = [A, B] * 6
+    r1 = [P, Q] * 6
+    assert perm([A, B] * 2) == perm([P, Q] * 2) == D.omega(9)            # (1)
+    assert r1[0:5] == l and r1[6:11] == l and perm(l) == perm(r)         # (2)
+    r2 = r + r1[5:6] + r + r1[11:]
+    assert r2[3:8] == [Q, CN, Q, CN, Q] and perm(r2[3:8]) == perm([P1])  # (3)
+    assert wires(r2[3:8] + [P1]) == {0, 1, 3}
+    r3 = r2[:3] + [P1] + r2[8:]
+    assert r3[2:4] == [P, P1] and perm([P, P1]) == perm([P1, P])         # (4)
+    r4 = r3[:2] + [P1, P] + r3[4:]
+    assert r4[3:5] == [P, P] and wires([P]) == {0, 1, 2}                 # (5)
+    r5 = r4[:3] + r4[5:]
+    assert r5 == [CN, Q, P1, Q, CN, Q]                                   # (6)
+    assert perm(r5) == IDENT and wires(r5) == {0, 1, 3}
+    for row in (r0, r1, r2, r3, r4, r5):
+        assert perm(row) == IDENT
+    return [[r0[0:4], r0[4:8], r0[8:12]],
+            [r1[0:5], r1[5:6], r1[6:11], r1[11:12]],
+            [r2[0:3], r2[3:8], r2[8:12]],
+            [r3[0:2], r3[2:4], r3[4:8]],
+            [r4[0:3], r4[3:5], r4[5:8]],
+            [r5],
+            [[]]]
 
 
-def table(name, start, rows):
-    head = '%s = deriveℓ "%s" ""' % (name, ''.join(start))
-    out = [r'\begin{tabular}[t]{@{}l@{\hspace{1.2em}}l@{\hspace{1.2em}}c@{\enspace}l@{}}',
-           r'\multicolumn{4}{@{}l@{}}{%s}\\' % tt(name + ' : Eqn 4'),
-           r'%s & %s & & $\CCX\;t_8\;t_6\;t_4$\\' % (tt(head), tt(r'\,'.join(start)))]
-    move = 0
-    for k, (s, word, mv, gloss) in enumerate(rows):
-        if mv != move and move:
-            out.append(r'\addlinespace[2pt]')
-        cell = tt(r'\,'.join(word.split())) if word else r'$\varepsilon$'
-        out.append(r'%s & %s & %s & %s\\' % (
-            tt(r'\ \ %s %s' % ('(' if k == 0 else '∷', s)), cell,
-            r'\textup{(%d)}' % mv if mv != move else '', gloss))
-        move = mv
-    out += [r'\addlinespace[2pt]',
-            r'\multicolumn{4}{@{}l@{}}{%s}\\' % tt(r'\ \ ∷ [])'),
-            r'\multicolumn{4}{@{}l@{}}{%s}' % tt(r'\ \ refl'),
-            r'\end{tabular}']
-    (OUT / 'deriv-steps.tex').write_text(
-        '% Generated by draw_derivation.py.\n' + '\n'.join(out) + '\n',
-        encoding='utf-8', newline='\r\n')
+# ---------------------------------------------------------------------
+# Drawing: draw_canon's picture, with the name of a gate under it.
+
+def circuit(name, groups, brace=None, letters=True, wires_=False):
+    pic = D.picture([(brace, [[g] for g in grp] or [[]]) for grp in groups],
+                    labels=wires_)
+    extra, k = [], 0
+    for gi, grp in enumerate(groups):
+        for g in grp:
+            if letters:
+                x = D.MARGIN + gi * D.GAP + (k + .5) * D.SPACING
+                extra.append(r'\node[anchor=north,font=\scriptsize,inner sep=0pt] at (%.3f,%.3f) {$%s$};'
+                             % (x, -3 * D.WIRESTEP - .17, NAME[g]))
+            k += 1
+    end = r'\end{tikzpicture}'
+    assert pic.endswith(end)
+    pic = pic[:-len(end)] + ''.join(e + '\n' for e in extra) + end
+    save(name, pic)
+
+
+def save(name, pic):
+    (OUT / (name + '.tex')).write_text(
+        '% Generated by draw_derivation.py.\n' + pic + '\n',
+        encoding='utf-8', newline='\r\n')          # the files are kept CRLF
 
 
 def main():
@@ -230,25 +256,40 @@ def main():
     assert swaps == [(4, 5), (10, 11)]
     assert [D.GRAY[i] for i in (4, 5, 10, 11)] == [0b0110, 0b0111, 0b1111, 0b1110]
 
-    # t_i = Omega_{i+1} Omega_i exchanges i, i + 1 and i + 2, i + 3.
-    for i, t in ((4, T4), (6, T6), (8, T8)):
-        p = perm([t])
-        assert p == mul(omega(i + 1), omega(i)) == perm(D.OMEGA[i + 1] + D.OMEGA[i])
-        assert [(a, b) for a, b in enumerate(p) if a < b] == [(i, i + 1), (i + 2, i + 3)]
-    assert perm([CCX]) == perm([T4, T6, T8])
-    for word, g in SPELL.items():
-        assert perm(gates(word)) == perm([g]), word
+    # Lafont's relation, and its translation.
+    assert mul(mul(omega(9), omega(9)), omega(9)) == IDENT
+    assert perm(D.OMEGA[9]) == omega(9) and D.form(9) == [A, B] * 2
+    # P and Q are A and B with the wires 2 and 3 exchanged.
+    assert [D.rename(g, 2, 3) for g in (A, B)] == [P, Q]
+    rows = chain()
 
-    # The three moves of the search (search/gates.json, 'CCX').
-    moves = [[CCX, T8, T6, T4], [T8, CCX, T6, T4], [T8, CX20, T4], []]
-    for w in moves:
-        assert perm(w) == IDENT
-    assert perm([CCX, T8]) == perm([T8, CCX])            # (1), the lemma P46
-    assert perm([CCX, T6]) == perm([CX20])               # (2)
-    assert perm([T8, CX20, T4]) == IDENT                 # (3)
+    # The search: the lemma of step (2), the lemma behind steps (3) to
+    # (5), the relator of the order relation composed from them, the two
+    # forms of the cycle, and the pair lemma of step (4).
+    d, word = stored('L1')
+    assert (word(d['lhs']), word(d['rhs'])) == LEMMA and len(d['steps']) == 27
+    d, word = stored('Tz')
+    block = [Q, CN, Q, CN, Q]
+    assert (word(d['lhs']), word(d['rhs'])) == ([P] + block, block + [P])
+    first = d['steps'][0]
+    assert first['kind'] == 'narrow' and word(first['new']) == [P1]
+    assert word(first['lin'])[first['i']:first['j']] == block
+    assert [(word(s['old']), word(s['new'])) for s in d['steps']
+            if s['kind'] == 'pair'] == [([P, P1], [P1, P])]
+    d, word = stored('order')
+    assert d['composed_from'] == ['L1', 'L1', 'Tz']
+    assert word(d['relator']) == [P, Q] * 6 and len(d['steps']) == 77
+    d, word = stored('F')
+    assert (word(d['lhs']), word(d['rhs'])) == ([P, Q] * 2, [A, B] * 2)
+    assert len(d['steps']) == 17
+    boot = json.load(open(SEARCH / 'boot.json'))['derived']
+    # Two Toffoli gates with one target and one common control: P, P' are
+    # the pair `12>0 , 13>0` with the wires 0 and 1 exchanged.
+    assert [D.rename(named(x), 0, 1) for x in ('12>0', '13>0')] == [X(1, (2, 1), (0, 1)), P1]
+    assert len(boot['12>0 , 13>0']['steps']) == 54
 
     # The generated derivations: every one replays, on strings.
-    lemmas = read_lemmas()
+    lemmas, comments = read_lemmas()
     sides = dict(external())
     sides.update(lemmas)
     for name, (l, r, steps) in lemmas.items():
@@ -259,57 +300,50 @@ def main():
     total = sum(len(steps) for _, _, steps in lemmas.values())
     assert (len(lemmas), total) == (788, 15607)
 
-    # G752, the lemma of the figure, is in the source as printed, and
-    # every word on the way is the identity on the sixteen states.
-    l, r, steps = lemmas['G752']
-    assert l == ''.join(START) and r == ''
-    assert steps == [s for s, _, _, _ in ROWS]
-    assert [SPELL[x] for x in START] == moves[0]
-    w = l
-    for s, word, _, _ in ROWS:
-        w = step(w, s, sides)
-        assert w == word.replace(' ', ''), s
-        assert perm(gates(w)) == IDENT
-    assert lemmas['I3'][:2] == ('tuTut' * 2, '')
-    assert lemmas['P46'][:2] == ('TtuTut' * 2, '')
-    assert sides['comm-ex2-cx0'] == ('uc', 'cu')
-    # The eleven steps are the three moves: the words between them.
-    assert [gates(x) for x in ('tuTutTbTbftuTutf', 'tuTuttctftuTutf')] == [
-        gates('tuTut') + [LETTER['T']] + gates('bTbftuTutf'),
-        gates('tuTut') + gates('tct') + gates('ftuTutf')]
-
-    # The equation itself: G753 is CCX = t_4 t_6 t_8, and gate-CCX0
-    # rewrites the three gates into cycles.
-    assert lemmas['G753'][:2] == ('T', 'ftuTutf' + 'bTb' + 'tuTut')
-    assert lemmas['G753'][2] == ['rwˢ 1 I3', 'rwˢ 6 I154', 'rwˢ 9 I103', 'rw 0 G752']
-    l, r, steps = lemmas['gate-CCX0']
-    assert steps == ['rw 0 G753', 'rwˢ 0 G764', 'rwˢ 32 G767', 'rwˢ 76 G770']
-    spelled = {k: ''.join('abdfcegstuTU'[[X(0), X(1), X(2), X(3), LETTER['c'],
-                                             LETTER['e'], LETTER['g'], SW(0), SW(1),
-                                             SW(2), LETTER['T'], LETTER['U']].index(g)]
-                          for g in D.OMEGA[k]) for k in range(14)}
-    assert l == 'T' and r == ''.join(spelled[k] for k in (5, 4, 7, 6, 9, 8))
-    for name, i, t in (('G764', 4, 'ftuTutf'), ('G767', 6, 'bTb'), ('G770', 8, 'tuTut')):
-        assert lemmas[name][:2] == (spelled[i + 1] + spelled[i], t), name
+    # order-9, as the chain reads it: the cycle unfolds to A B A B, that
+    # is P Q P Q, and (P Q)^6 is the relator Z455.
+    cyc, ab, pq = 'suT' * 4, 'suTusT' * 2, 'sTsuTu' * 2
+    assert gates(cyc) == D.OMEGA[9]
+    for w, g in (('suTus', A), ('T', B), ('sTs', P), ('uTu', Q)):
+        assert perm(gates(w)) == perm([g]), w
+    assert lemmas['order-9'] == (cyc * 3, '', [
+        'rw 0 cycle9', 'rwˢ 0 F480', 'rw 12 cycle9', 'rwˢ 12 F480',
+        'rw 24 cycle9', 'rwˢ 24 F480', 'rw 0 Z455'])
+    assert lemmas['cycle9'][:2] == (cyc, ab)
+    assert lemmas['F480'][:2] == (pq, ab)
+    assert lemmas['Z455'][:2] == (pq * 3, '') and len(lemmas['Z455'][2]) == 311
+    assert lemmas['P97'][:2] == ('sTssuTus' * 2, '')       # (P P')^2
+    assert 'P97' in cited(lemmas['Z455'][2])
+    # The other thirteen order relations are transported from this one.
+    moved = [int(m.group(1)) for c in comments
+             for m in [re.match(r'^-- relator of order-(\d+), from order$', c)] if m]
+    assert sorted(moved) == [i for i in range(14) if i != 9]
 
     # The sizes that the text quotes.
-    dep = closure('gate-CCX0', lemmas, set())
+    dep = closure('order-9', lemmas, set())
     size = (len(dep), sum(len(lemmas[x][2]) for x in dep))
-    assert size == (119, 1498), size
-    import json
-    found = json.load(open(AGDA / 'gen' / 'search' / 'gates.json'))
-    assert [len(found[k]['steps']) for k in ('CCX', 'D4', 'D6', 'D8')] == [3, 27, 26, 24]
-    assert [s['kind'] for s in found['CCX']['steps']] == ['pair', 'narrow', 'narrow']
+    assert size == (76, 1149), size
 
-    write('deriv-move-0', moves[0], {1: 't_8', 2: 't_6', 3: 't_4'}, wires=True)
-    write('deriv-move-1', moves[1], {0: 't_8', 2: 't_6', 3: 't_4'})
-    write('deriv-move-2', moves[2], {0: 't_8', 2: 't_4'})
-    write('deriv-move-3', moves[3])
-    table('G752', START, ROWS)
-    print('PASS: the positions, t_4 t_6 t_8, the three moves, %d derivations of' % len(lemmas))
-    print('      %d steps replayed, G752 as printed, gate-CCX0 uses %d of them in %d steps'
-          % (total, size[0], size[1]))
-    print('Wrote deriv-move-0 .. deriv-move-3, deriv-steps')
+    # The figure.  (a) Lafont's relation on the points 9, 10, 11.
+    names = ['9', '10', '11']
+    left, ends = L.picture([(r'\omega_9', [0])] * 3, 3, step=.36, width=.5,
+                           names=names)
+    right, ends_r = L.picture([(None, [])], 3, step=.36, width=.5, names=names)
+    assert ends == ends_r == (0, 1, 2)
+    save('deriv-lafont-l', left)
+    save('deriv-lafont-r', right)
+    # (b) The lemma of step (2).
+    circuit('deriv-lemma-l', [LEMMA[0]], wires_=True)
+    circuit('deriv-lemma-r', [LEMMA[1]])
+    # (c) The chain.
+    circuit('deriv-0', rows[0], brace=r'\Omega_9', letters=False, wires_=True)
+    for k in range(1, 7):
+        circuit('deriv-%d' % k, rows[k])
+    print('PASS: the positions, the order relation of the cycle 9 and the six steps')
+    print('      of its derivation, the stored searches (27, 17, 54 and 77 moves),')
+    print('      %d derivations of %d steps replayed, order-9 uses %d of them in %d steps'
+          % (len(lemmas), total, size[0], size[1]))
+    print('Wrote deriv-lafont-l, deriv-lafont-r, deriv-lemma-l, deriv-lemma-r, deriv-0 .. deriv-6')
 
 
 if __name__ == '__main__':
