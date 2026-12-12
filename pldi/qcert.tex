@@ -963,18 +963,23 @@ At the moment, not every completeness result fits into EquaCert, as its scope is
 The authors would like to thank Colin Blake and Neil J. Ross for insightful discussions. The circuit diagrams in this paper were typeset using TikZiT~\cite{tikzit}.
 \end{acks}
 
-\section*{AI Use}
-We used Opus~5.5, Fable~5.1, and Astra~6 in AI coding-agent workflows,
-including Claude Code and Codex, to develop the Agda and Lean
-formalizations, write and refine proof-search and derivation-generation
-scripts, and assist with drafting and revising this paper.
-The agents worked from source papers and the shared library under
-author direction. The authors selected the results to formalize and
-checked the correspondence between the source claims and the formal
-definitions and theorem statements, as described in \Cref{sec:alignment}.
-Agda and Lean check the resulting proofs; this establishes the formal
-statements, while their alignment with the source papers remains a
-human responsibility.
+\section*{Project Timeline and AI Disclosure}
+We began developing EquaCert in July 2026. This framework builds on our earlier formalization of the completeness theorem for multi-qudit Clifford circuits~\cite{bian2026qupit} and on the Agda library developed by~\citet{bian2027popl}. Most of the proof checking took place in September and October. We wrote most of the manuscript between October and December, with editorial assistance from AI.
+
+For the formalizations, we used the coding agents Claude Code and Codex, with Opus~5.5, Fable~5.1, and Astra~6 as the underlying models. The agents formalized the results of the sixteen papers in Agda and Lean. In three cases, they built on existing Agda proofs. When a circuit identity lacked a derivation that could be translated directly into Agda or Lean, the agents wrote programs to search for a sequence of rewrites transforming one side of the identity into the other. The programs then recorded these steps as a formal proof.
+
+We checked the definitions and theorem statements against the source papers. Agda and Lean checked the proofs.
+
+To explore how EquaCert could support future AI-assisted research,
+we put the framework to a more demanding test. We investigated whether
+an LLM could use EquaCert's library of verified results to discover new
+rule sets for different circuit fragments and prove them complete.
+We present one such example in \Cref{sec:xcxccx}.
+Under our supervision, the model found the seven equations in \Cref{fig:xcxccx-rules} and a proof that
+they are complete for four-bit reversible circuits over $\{\X,\CX,\CCX\}$.
+We worked through the proof ourselves after EquaCert had checked it.
+
+We take full responsibility for the correctness of all results in this paper.
 
 %% Public proof archive for the arXiv release.
 \section*{Data-Availability Statement}
