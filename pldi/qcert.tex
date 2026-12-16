@@ -23,12 +23,6 @@
   \city{Beijing}
   \country{China}}
 \email{bian@dal.ca}
-\author{Yuan Feng}
-\affiliation{%
-  \institution{Tsinghua University}
-  \city{Beijing}
-  \country{China}}
-\email{yuan\_feng@tsinghua.edu.cn}
 \author{Sarah Meng Li}
 \affiliation{%
   \institution{University of Amsterdam and QuSoft}
@@ -41,6 +35,12 @@
   \city{Amsterdam}
   \country{The Netherlands}}
 \email{john@vdwetering.name}
+\author{Yuan Feng}
+\affiliation{%
+  \institution{Tsinghua University}
+  \city{Beijing}
+  \country{China}}
+\email{yuan\_feng@tsinghua.edu.cn}
 
 \begin{abstract}
 A set of circuit equations is complete if every equation between circuits with the same semantics follows from it, and minimal if no equation can be derived from the others. Proofs of these properties involve long case analyses that can span hundreds of pages, making the details hard to check by hand. To address this, we extend an existing Agda library into \emph{EquaCert}, a framework that divides the work between humans and machines. Humans set up shared definitions of circuits, matrix semantics, and group presentations. LLM coding agents then state each paper's main theorem over these definitions and write the proofs following the papers' arguments, and Agda checks them. A human therefore need only compare each formalization's equations, gate semantics, and theorem statement with those of the paper. Using EquaCert, we check the main results of sixteen papers, fifteen on completeness and one on minimality. These results cover discrete gate sets such as Clifford, Clifford+\T, and Toffoli--Hadamard, on qubits or qudits of every odd prime dimension. We verify fourteen of them and fix mathematical errors we find in the remaining two. We demonstrate EquaCert's ability to help prove new results by presenting a new complete equational theory: seven equations that are complete for four-bit reversible circuits over the gate set $\{\X,\CX,\CCX\}$. We expect EquaCert to help with other open completeness problems, especially for quantum circuits in higher dimensions. To further promote adoptability, we also provide a Lean version of EquaCert, with its theorems stated over Mathlib's standard definitions.
